@@ -24,10 +24,11 @@ function thaiIngredientUnits(s){
 }
 recipes=recipes.map(r=>({...r,name:thaiNames[r.name]||r.name,category:thaiCats[r.category]||r.category,ingredients:thaiIngredientUnits(r.ingredients)}));
 // บังคับอัปเดตสูตรโมจิโต้าทุกชื่อสะกดที่เคยใช้ และเพิ่มให้หากยังไม่มี
-const mojitoRecipe={id:1,name:'โมจิโต้',category:'สดชื่น',glass:'Highball',ingredients:'รัมขาว (White Rum) 2 ช็อต\nมะนาวหั่น 1 ลูก\nน้ำตาลแดง 1 ช้อนชา\nใบสะระแหน่ 8–10 ใบ\nโซดา เติมให้เต็มแก้ว\nน้ำแข็ง ตามต้องการ',method:'ใส่มะนาวหั่นและน้ำตาลแดงลงในแก้ว บดเบา ๆ ให้มะนาวปล่อยน้ำ ใส่ใบสะระแหน่และกดเบา ๆ เติมรัมขาวและน้ำแข็ง เติมโซดา คนเบา ๆ พร้อมเสิร์ฟ'};
-const isMojito=r=>{const n=String(r.name||'').toLowerCase().replace(/[\s่้๊๋์ะาโิุู]/g,'');return n.includes('mojito')||n.includes('โมฮิโต')||n.includes('โมจิโต')};
-let mojitoIndex=recipes.findIndex(isMojito);
-if(mojitoIndex>=0){const keepId=recipes[mojitoIndex].id;recipes=recipes.filter((r,i)=>!isMojito(r)||i===mojitoIndex);recipes[mojitoIndex]={...mojitoRecipe,id:keepId};}
+const mojitoRecipe={id:1,name:'โมฮิโต้',category:'สดชื่น',glass:'Highball',ingredients:'รัมขาว (White Rum) 2 ช็อต\nมะนาวหั่น 1 ลูก\nน้ำตาลแดง 1 ช้อนชา\nใบสะระแหน่ 8–10 ใบ\nโซดา เติมให้เต็มแก้ว\nน้ำแข็ง ตามต้องการ',method:'ใส่มะนาวหั่นและน้ำตาลแดงลงในแก้ว บดเบา ๆ ให้มะนาวปล่อยน้ำ ใส่ใบสะระแหน่และกดเบา ๆ เติมรัมขาวและน้ำแข็ง เติมโซดา คนเบา ๆ พร้อมเสิร์ฟ'};
+const mojitoNames=['mojito','โมฮิโต้','โมฮิโต','โมจิโต้','โมจิโต'];
+const isMojito=r=>mojitoNames.includes(String(r.name||'').trim().toLowerCase());
+const mojitoMatches=recipes.filter(isMojito);
+if(mojitoMatches.length){const first=mojitoMatches[0];const keepId=first.id;recipes=recipes.filter((r,i)=>!isMojito(r)||r===first);const ix=recipes.indexOf(first);recipes[ix]={...mojitoRecipe,id:keepId};}
 else recipes.unshift(mojitoRecipe);
 try{localStorage.setItem(KEY,JSON.stringify(recipes))}catch(e){}
 const pina={id:5,name:'พีน่าโคลาด้า',category:'ทรอปิคอล',glass:'Hurricane',ingredients:'บางยี่ขัน 1 ช็อต\nมาลิบู 1 ช็อต\nน้ำกะทิ 1 ช็อต\nน้ำสับปะรด 3 ช็อต',method:'ใส่ส่วนผสมทั้งหมดพร้อมน้ำแข็งลงในเชคเกอร์ เขย่าให้เข้ากัน แล้วเทใส่แก้ว เสิร์ฟเย็น'};const pinaNames=['พีน่าโคลาด้า','piña colada','pina colada'];const pinaSeen=new Set();recipes=recipes.filter(r=>{const n=String(r.name||'').trim().toLowerCase();if(!pinaNames.includes(n))return true;if(pinaSeen.has('pina'))return false;pinaSeen.add('pina');return true});if(!pinaSeen.has('pina'))recipes.push(pina);try{localStorage.setItem(KEY,JSON.stringify(recipes))}catch(e){}function save(){localStorage.setItem(KEY,JSON.stringify(recipes));all()}function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
