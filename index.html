@@ -13,29 +13,14 @@ const thaiNames={'Mojito':'โมฮิโต้','Margarita':'มาการ�
 const thaiCats={'Classic':'คลาสสิก','Sour':'เปรี้ยว','Refreshing':'สดชื่น','Sweet':'หวาน','Tropical':'ทรอปิคอล','Signature':'สูตรเฉพาะของร้าน','Mocktail':'ไม่มีแอลกอฮอล์'};
 function thaiIngredientUnits(s){
  const names={'White Rum':'White Rum (รัมขาว)','Dark Rum':'Dark Rum (รัมเข้ม)','Tequila':'Tequila (เตกีล่า)','Triple Sec':'Triple Sec (เหล้าส้ม)','Bourbon':'Bourbon (เบอร์เบิน/วิสกี้)','Vodka':'Vodka (วอดก้า)','Gin':'Gin (จิน)','Whiskey':'Whiskey (วิสกี้)','Brandy':'Brandy (บรั่นดี)','Malibu':'Malibu (มาลิบู)','Bangyikhan':'Bangyikhan (บางยี่ขัน)'};
- const shots={'45 ml':'1½ ช็อต','60 ml':'2 ช็อต','30 ml':'1 ช็อต','15 ml':'½ ช็อต','20 ml':'⅔ ช็อต'};
- return String(s||'').split(/\\r?\\n/).map(line=>{
-  let t=line.trim(); if(!t)return line;
-  for(const [en,th] of Object.entries(names)){const re=new RegExp('^'+en+'\\\\s+(\\\\d+)\\\\s*ml
-const pina={id:5,name:'พีน่าโคลาด้า',category:'ทรอปิคอล',glass:'Hurricane',ingredients:'บางยี่ขัน 1 ช็อต\nมาลิบู 1 ช็อต\nน้ำกะทิ 1 ช็อต\nน้ำสับปะรด 3 ช็อต',method:'ใส่ส่วนผสมทั้งหมดพร้อมน้ำแข็งลงในเชคเกอร์ เขย่าให้เข้ากัน แล้วเทใส่แก้ว เสิร์ฟเย็น'};if(!recipes.some(r=>r.name.toLowerCase()==='piña colada')){recipes.push(pina);try{localStorage.setItem(KEY,JSON.stringify(recipes))}catch(e){}}function save(){localStorage.setItem(KEY,JSON.stringify(recipes));all()}function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function card(r){return `<div class="card recipe" onclick="openR(${r.id})"><div class="emoji">🍸</div><div><b>${esc(r.name)}</b><br><small>${esc(r.category)} • ${esc(r.glass)}</small></div><span class="gold">›</span></div>`}
-function go(id,btn){document.querySelectorAll('.screen').forEach(x=>x.classList.toggle('on',x.id===id));document.querySelectorAll('.nav button').forEach(x=>x.classList.remove('sel'));if(btn)btn.classList.add('sel');else [...document.querySelectorAll('.nav button')].find(x=>x.textContent.includes(id==='home'?'หน้าแรก':id==='library'?'คลังสูตร':id==='add'?'เพิ่มสูตร':id==='cost'?'ต้นทุน':'แชท'))?.classList.add('sel');if(id==='library')render();if(id==='home')home();document.getElementById('detail').classList.add('hidden')}
-function home(){}
-function render(){let q=(search.value||'').toLowerCase();list.innerHTML=recipes.filter(r=>(r.name+' '+r.category).toLowerCase().includes(q)).map(card).join('')||'<p class="muted">ไม่พบสูตร</p>'}
-function openR(id){let r=recipes.find(x=>x.id===id);detail.classList.remove('hidden');detail.innerHTML=`<h2>🍸 ${esc(r.name)}</h2><p>${esc(r.category)} • ${esc(r.glass)}</p><b class="gold">ส่วนผสม</b><p style="white-space:pre-wrap">${esc(r.ingredients)}</p><b class="gold">วิธีทำ</b><p>${esc(r.method)}</p><button class="alt" onclick="go('chat');ask('${esc(r.name)}')">ถาม HUNY</button> <button class="alt" onclick="delR(${r.id})">ลบสูตร</button>`}
-function delR(id){if(confirm('ลบสูตรนี้?')){recipes=recipes.filter(x=>x.id!==id);save();detail.classList.add('hidden')}}
-form.onsubmit=e=>{e.preventDefault();recipes.push({id:Date.now(),name:nm.value.trim(),category:cat.value,glass:glass.value,ingredients:ing.value,method:method.value});save();form.reset();glass.value='Rock';go('library');alert('บันทึกสูตรแล้ว')}
-function cost(){let b=+buy.value,v=+vol.value,u=+used.value;if(!cn.value||b<=0||v<=0||u<0){alert('กรอกข้อมูลให้ครบ');return}result.classList.remove('hidden');result.innerHTML=`ต้นทุน ${esc(cn.value)}<h1 class="gold">${(b/v*u).toFixed(2)} บาท</h1>`}
-function ask(q){msg.value=q;chatform.requestSubmit()}
-function answer(q){let r=recipes.find(x=>q.toLowerCase().includes(x.name.toLowerCase()));if(r)return `ฮันนี่: ${r.name}\nส่วนผสม:\n${r.ingredients}\n\nวิธีทำ:\n${r.method}`;if(q.includes('สูตร')||q.includes('เมนู'))return 'ฮันนี่: ในคลังมี '+recipes.map(x=>x.name).join(', ');return 'ฮันนี่: ลองพิมพ์ชื่อเมนู เช่น โมฮิโต้ หรือ มาการิต้า ครับ'}
-chatform.onsubmit=e=>{e.preventDefault();let q=msg.value.trim();if(!q)return;log.innerHTML+=`<div class="bubble user">คุณ: ${esc(q)}</div><div class="bubble">${esc(answer(q))}</div>`;msg.value='';log.scrollTop=log.scrollHeight}
-function all(){render()}all();
-if('serviceWorker'in navigator&&location.protocol.startsWith('http'))addEventListener('load',()=>navigator.serviceWorker.register('./sw.js'));
-</script></body></html>,'i');const m=t.match(re);if(m){const qty=shots[m[1]+' ml']||m[1]+' ml';return th+' '+qty;}}
-  const plain={'Lime Juice':'น้ำมะนาว','Lemon Juice':'น้ำเลมอน','Simple Syrup':'น้ำเชื่อม','Mint leaves':'ใบสะระแหน่','Soda water':'โซดา'};
-  for(const [en,th] of Object.entries(plain)){if(t.toLowerCase().startsWith(en.toLowerCase()))return th+t.slice(en.length);}
+ const shots={'45':'1½ ช็อต','60':'2 ช็อต','30':'1 ช็อต','15':'½ ช็อต','20':'⅔ ช็อต'};
+ const plain={'Lime Juice':'น้ำมะนาว','Lemon Juice':'น้ำเลมอน','Simple Syrup':'น้ำเชื่อม','Mint leaves':'ใบสะระแหน่','Soda water':'โซดา'};
+ return String(s||'').split('\n').map(line=>{
+  const t=line.trim(); if(!t)return line;
+  for(const en of Object.keys(names)){if(t.toLowerCase().startsWith((en+' ').toLowerCase())){const amount=t.slice(en.length).trim();if(amount.endsWith(' ml')){const n=amount.slice(0,-3).trim();return names[en]+' '+(shots[n]||amount.replace(' ml',' ml'));}}}
+  for(const en of Object.keys(plain)){if(t.toLowerCase().startsWith(en.toLowerCase()))return plain[en]+t.slice(en.length);}
   return line;
- }).join('\\n');
+ }).join('\n');
 }
 recipes=recipes.map(r=>({...r,name:thaiNames[r.name]||r.name,category:thaiCats[r.category]||r.category,ingredients:thaiIngredientUnits(r.ingredients)}));\ntry{localStorage.setItem(KEY,JSON.stringify(recipes))}catch(e){}
 const pina={id:5,name:'พีน่าโคลาด้า',category:'ทรอปิคอล',glass:'Hurricane',ingredients:'บางยี่ขัน 1 ช็อต\nมาลิบู 1 ช็อต\nน้ำกะทิ 1 ช็อต\nน้ำสับปะรด 3 ช็อต',method:'ใส่ส่วนผสมทั้งหมดพร้อมน้ำแข็งลงในเชคเกอร์ เขย่าให้เข้ากัน แล้วเทใส่แก้ว เสิร์ฟเย็น'};if(!recipes.some(r=>r.name.toLowerCase()==='piña colada')){recipes.push(pina);try{localStorage.setItem(KEY,JSON.stringify(recipes))}catch(e){}}function save(){localStorage.setItem(KEY,JSON.stringify(recipes));all()}function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
