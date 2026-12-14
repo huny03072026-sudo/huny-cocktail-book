@@ -23,15 +23,36 @@ function thaiIngredientUnits(s){
  }).join('\n');
 }
 recipes=recipes.map(r=>({...r,name:thaiNames[r.name]||r.name,category:thaiCats[r.category]||r.category,ingredients:thaiIngredientUnits(r.ingredients)}));
-// บังคับอัปเดตสูตรโมจิโต้าทุกชื่อสะกดที่เคยใช้ และเพิ่มให้หากยังไม่มี
-const mojitoRecipe={id:1,name:'โมฮิโต้',category:'สดชื่น',glass:'Highball',ingredients:'รัมขาว (White Rum) 2 ช็อต\nมะนาวหั่น 1 ลูก\nน้ำตาลแดง 1 ช้อนชา\nใบสะระแหน่ 8–10 ใบ\nโซดา เติมให้เต็มแก้ว\nน้ำแข็ง ตามต้องการ',method:'ใส่มะนาวหั่นและน้ำตาลแดงลงในแก้ว บดเบา ๆ ให้มะนาวปล่อยน้ำ ใส่ใบสะระแหน่และกดเบา ๆ เติมรัมขาวและน้ำแข็ง เติมโซดา คนเบา ๆ พร้อมเสิร์ฟ'};
-const mojitoNames=['mojito','โมฮิโต้','โมฮิโต','โมจิโต้','โมจิโต'];
-const isMojito=r=>mojitoNames.includes(String(r.name||'').trim().toLowerCase());
-const mojitoMatches=recipes.filter(isMojito);
-if(mojitoMatches.length){const first=mojitoMatches[0];const keepId=first.id;recipes=recipes.filter((r,i)=>!isMojito(r)||r===first);const ix=recipes.indexOf(first);recipes[ix]={...mojitoRecipe,id:keepId};}
-else recipes.unshift(mojitoRecipe);
+// ซิงก์สูตรมาตรฐานทุกตัวอัตโนมัติ: เพิ่มเมื่อไม่มี และอัปเดตเมื่อมีแล้ว โดยเก็บสูตรที่ผู้ใช้สร้างเอง
+const pina={id:5,name:'พีน่าโคลาด้า',category:'ทรอปิคอล',glass:'Hurricane',ingredients:'บางยี่ขัน 1 ช็อต\\nมาลิบู 1 ช็อต\\nน้ำกะทิ 1 ช็อต\\nน้ำสับปะรด 3 ช็อต',method:'ใส่ส่วนผสมทั้งหมดพร้อมน้ำแข็งลงในเชคเกอร์ เขย่าให้เข้ากัน แล้วเทใส่แก้ว เสิร์ฟเย็น'};
+const standardRecipes=[...seed,pina];
+const aliases={
+ 'โมฮิโต้':['โมฮิโต้','โมฮิโต','โมจิโต้','โมจิโต','mojito'],
+ 'มาการิต้า':['มาการิต้า','margarita'],
+ 'ไดคิวรี่':['ไดคิวรี่','daiquiri'],
+ 'วิสกี้ซาวร์':['วิสกี้ซาวร์','whiskey sour','whisky sour'],
+ 'พีน่าโคลาด้า':['พีน่าโคลาด้า','piña colada','pina colada']
+};
+const normName=s=>String(s||'').trim().toLowerCase().replace(/[\\s\\-_]/g,'');
+const aliasGroup=r=>Object.keys(aliases).find(k=>aliases[k].some(n=>normName(n)===normName(r.name)));
+const usedIds=new Set(recipes.map(r=>String(r.id)));
+standardRecipes.forEach(base=>{
+ const group=aliases[base.name]||[base.name];
+ const matches=recipes.filter(r=>group.some(n=>normName(n)===normName(r.name)));
+ if(matches.length){
+  const first=matches[0],keepId=first.id;
+  recipes=recipes.filter(r=>!matches.includes(r)||r===first);
+  const ix=recipes.indexOf(first);
+  recipes[ix]={...base,id:keepId};
+ }else{
+  let id=base.id;
+  if(usedIds.has(String(id))){id=Date.now()+Math.floor(Math.random()*100000)}
+  recipes.push({...base,id});
+  usedIds.add(String(id));
+ }
+});
 try{localStorage.setItem(KEY,JSON.stringify(recipes))}catch(e){}
-const pina={id:5,name:'พีน่าโคลาด้า',category:'ทรอปิคอล',glass:'Hurricane',ingredients:'บางยี่ขัน 1 ช็อต\nมาลิบู 1 ช็อต\nน้ำกะทิ 1 ช็อต\nน้ำสับปะรด 3 ช็อต',method:'ใส่ส่วนผสมทั้งหมดพร้อมน้ำแข็งลงในเชคเกอร์ เขย่าให้เข้ากัน แล้วเทใส่แก้ว เสิร์ฟเย็น'};const pinaNames=['พีน่าโคลาด้า','piña colada','pina colada'];const pinaSeen=new Set();recipes=recipes.filter(r=>{const n=String(r.name||'').trim().toLowerCase();if(!pinaNames.includes(n))return true;if(pinaSeen.has('pina'))return false;pinaSeen.add('pina');return true});if(!pinaSeen.has('pina'))recipes.push(pina);try{localStorage.setItem(KEY,JSON.stringify(recipes))}catch(e){}function save(){localStorage.setItem(KEY,JSON.stringify(recipes));all()}function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function save(){localStorage.setItem(KEY,JSON.stringify(recipes));all()}function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function card(r){return `<div class="card recipe" onclick="openR(${r.id})"><div class="emoji">🍸</div><div><b>${esc(r.name)}</b><br><small>${esc(r.category)} • ${esc(r.glass)}</small></div><span class="gold">›</span></div>`}
 function go(id,btn){document.querySelectorAll('.screen').forEach(x=>x.classList.toggle('on',x.id===id));document.querySelectorAll('.nav button').forEach(x=>x.classList.remove('sel'));if(btn)btn.classList.add('sel');else [...document.querySelectorAll('.nav button')].find(x=>x.textContent.includes(id==='home'?'หน้าแรก':id==='library'?'คลังสูตร':id==='add'?'เพิ่มสูตร':id==='cost'?'ต้นทุน':'แชท'))?.classList.add('sel');if(id==='library')render();if(id==='home')home();document.getElementById('detail').classList.add('hidden')}
 function home(){}
